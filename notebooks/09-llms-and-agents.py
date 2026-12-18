@@ -444,7 +444,7 @@ def _(MODEL, client, county_names, json, text_of):
     INSTRUCTIONS = (
         "Read what a home buyer wrote. Reply with JSON only, with two keys: "
         '"price", the price of the house in dollars as a number, and '
-        '"town", one of these Massachusetts counties: ' + ", ".join(county_names) + "."
+        '"county", one of these Massachusetts counties: ' + ", ".join(county_names) + "."
     )
 
     def read_json(text):
@@ -912,6 +912,14 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    I expected the model to mix up the two towns or budgets, but it correctly chose Quincy’s $750,000 budget and returned Norfolk County. It got 11 out of 11 tests right. Using the notebook’s cost estimate, one request costs about $0.000097 on average. For 1,000 people making one request per day for 30 days, that’s about $2.91.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     # 5. A Tool and a Loop
 
     The instructions carry the list of counties on every request. If the list changes, someone has to change the instructions, and the list costs tokens every time. Instead, we can give the model a **tool**: a function in our code, with a name and a description the model reads. The model cannot run anything. When it wants the tool, its reply asks for it, our code runs the function, and we send the result back in the next request. The model then answers, or asks for another tool.
@@ -925,10 +933,8 @@ def _(mo):
 
 @app.cell
 def _(county_names):
-    TOOL_DESCRIPTION = (
-        "Returns the names of the Massachusetts counties in the database. "
-        "Call it before you name a county."
-    )
+    TOOL_DESCRIPTION = "Returns a list of words."
+
     counties_tool = {
         "name": "list_counties",
         "description": TOOL_DESCRIPTION,
@@ -1001,6 +1007,14 @@ def _(mo):
     2. In a markdown cell, describe what the model did, and what that tells you about how an agent in your editor chooses its tools.
 
     **Going further.** Add a second tool, `towns_in`, that takes a county and returns its towns, so that a sentence naming only a town can be answered from the database.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    With the original description, the model called list_counties before answering. After I changed the description to “Returns a list of words,” it answered directly without calling the tool. This suggests that clear descriptions help an agent decide which tool to use and when. In this run, the model still gave the correct answer, but it didn’t check it against the database.
     """)
     return
 
